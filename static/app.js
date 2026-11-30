@@ -1,6 +1,6 @@
 const SAMPLE = {
-  subject: "The sale is on",
-  body: "Hello {{name}},\n\nThe sale is now open. I attached the notice for you.\n\nReply to this email if you have a question.\n",
+  subject: "Resume for {{company}}",
+  body: "Hello,\n\nI am applying to {{company}}. My resume is attached.\n\nThank you for taking a look. Please reply to this email if you would like to talk.\n",
 };
 
 const els = {
@@ -150,8 +150,8 @@ function renderPeople() {
     return `${person.name} ${person.email}`.toLowerCase().includes(query);
   });
   els.peopleCount.textContent = recipients.length === 1
-    ? "1 private recipient"
-    : `${recipients.length} private recipients`;
+    ? "1 company"
+    : `${recipients.length} companies`;
   els.clearList.hidden = recipients.length === 0;
   els.filterNote.hidden = !query;
   els.filterNote.textContent = query ? `Showing ${visible.length} of ${recipients.length}` : "";
@@ -160,7 +160,7 @@ function renderPeople() {
   if (!recipients.length) {
     const option = document.createElement("option");
     option.value = "";
-    option.textContent = "Add someone first";
+    option.textContent = "Add a company first";
     els.previewAs.append(option);
   }
   recipients.forEach((person) => {
@@ -177,8 +177,8 @@ function renderPeople() {
     const item = document.createElement("li");
     item.className = "empty";
     item.textContent = recipients.length
-      ? "Nobody matches that search."
-      : "No one on the list yet. Add the first address — they stay separate from everyone else.";
+      ? "No company matches that search."
+      : "No companies yet. Add the first address — each company stays separate from the others.";
     els.people.append(item);
     return;
   }
@@ -189,7 +189,7 @@ function renderPeople() {
     const title = document.createElement("strong");
     title.textContent = person.name || person.email;
     const sub = document.createElement("span");
-    sub.textContent = person.name ? person.email : "Added individually";
+    sub.textContent = person.name ? person.email : "Added on its own";
     who.append(title, sub);
     const remove = document.createElement("button");
     remove.type = "button";
@@ -203,8 +203,8 @@ function renderPeople() {
 
 function renderAttachment() {
   if (!attachment) {
-    els.fileLabel.textContent = "Attach the sale file";
-    els.fileMeta.textContent = "PDF, sheet, or image. Up to 10 MB. The same file goes on every private copy.";
+    els.fileLabel.textContent = "Attach your resume";
+    els.fileMeta.textContent = "PDF or Word. Up to 10 MB. The same resume goes to every company.";
     els.fileRemove.hidden = true;
     return;
   }
@@ -212,20 +212,20 @@ function renderAttachment() {
     ? `${(attachment.size / (1024 * 1024)).toFixed(1)} MB`
     : `${Math.max(1, Math.round(attachment.size / 1024))} KB`;
   els.fileLabel.textContent = attachment.filename;
-  els.fileMeta.textContent = `${size} · attached to every private copy`;
+  els.fileMeta.textContent = `${size} · attached to every application`;
   els.fileRemove.hidden = false;
 }
 
 function renderStatus() {
   const bits = [];
-  bits.push(recipients.length === 1 ? "1 person" : `${recipients.length} people`);
+  bits.push(recipients.length === 1 ? "1 company" : `${recipients.length} companies`);
   bits.push(attachment ? attachment.filename : "no file attached");
   bits.push(mailboxReady ? `mailbox ${savedSettings.host}` : "mailbox not saved");
   els.status.textContent = bits.join(" · ");
   els.sendOpen.disabled = sending;
   els.sendOpen.textContent = recipients.length
-    ? `Send ${recipients.length} private ${recipients.length === 1 ? "copy" : "copies"}`
-    : "Send private copies";
+    ? `Send to ${recipients.length} ${recipients.length === 1 ? "company" : "companies"}`
+    : "Send resumes";
 }
 
 function render() {
@@ -236,7 +236,7 @@ function render() {
 
 function skippedMessage(added, skipped) {
   if (!skipped.length) {
-    return added.length === 1 ? `Added ${added[0].email}.` : `Added ${added.length} people.`;
+    return added.length === 1 ? `Added ${added[0].email}.` : `Added ${added.length} companies.`;
   }
   const reason = skipped[0].reason || "Skipped.";
   if (!added.length) return reason;
@@ -316,7 +316,7 @@ function firstPerson() {
 
 async function openPreview() {
   if (!recipients.length) {
-    toast("Add a person before previewing a copy.");
+    toast("Add a company before previewing a copy.");
     return;
   }
   const payload = await request("/api/preview", {
@@ -334,14 +334,14 @@ async function openPreview() {
   els.previewBody.textContent = payload.text || "";
   els.preview.hidden = false;
   if (payload.cc || payload.bcc) {
-    toast("This copy unexpectedly lists more than one person. It was not sent.");
+    toast("This copy unexpectedly lists more than one company. It was not sent.");
   }
 }
 
 function openSendCheck() {
   if (sending) return;
   if (!recipients.length) {
-    toast("Add at least one person.");
+    toast("Add at least one company.");
     return;
   }
   if (!els.subject.value.trim() || !els.body.value.trim()) {
@@ -364,11 +364,11 @@ function openSendCheck() {
     ? `The file ${attachment.filename} is attached to every copy.`
     : "No file is attached.";
   const crowd = others === 0
-    ? "This is the only recipient."
+    ? "This is the only company."
     : others === 1
-      ? "The other person gets the same words in their own email."
-      : `The other ${others} people get the same words in their own emails.`;
-  els.sendCopy.textContent = `Send ${recipients.length} separate ${recipients.length === 1 ? "email" : "emails"}? ${person.name || person.email} will receive one message addressed only to ${person.email}. ${crowd} ${fileLine} Nobody is copied on anyone else’s message.`;
+      ? "The other company gets the same resume in its own email."
+      : `The other ${others} companies get the same resume in their own emails.`;
+  els.sendCopy.textContent = `Send ${recipients.length} separate ${recipients.length === 1 ? "email" : "emails"}? ${person.name || person.email} will receive one message addressed only to ${person.email}. ${crowd} ${fileLine} No company is copied on another company’s message.`;
   els.sendCheck.hidden = false;
 }
 
@@ -508,7 +508,7 @@ els.fileRemove.addEventListener("click", async () => {
 });
 
 els.clearList.addEventListener("click", () => {
-  els.clearCopy.textContent = `Remove all ${recipients.length} people from this list? Already-sent mail is not affected.`;
+  els.clearCopy.textContent = `Remove all ${recipients.length} companies from this list? Already-sent mail is not affected.`;
   els.clearCheck.hidden = false;
 });
 els.clearCancel.addEventListener("click", () => {
@@ -549,8 +549,8 @@ els.practice.addEventListener("click", async () => {
   els.security.value = "none";
   els.user.value = "";
   els.password.value = "";
-  if (!els.fromEmail.value.trim()) els.fromEmail.value = "notices@example.com";
-  if (!els.fromName.value.trim()) els.fromName.value = "Sale Notify";
+  if (!els.fromEmail.value.trim()) els.fromEmail.value = "you@example.com";
+  if (!els.fromName.value.trim()) els.fromName.value = "Your Name";
   try {
     await saveMailbox({ extra: { clear_password: true }, announce: false });
     toast("Practice inbox selected. In a terminal, run python3 practice_inbox.py, then send.");

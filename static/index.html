@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sale Notify</title>
+  <title>Resume Send</title>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
   <header class="top">
     <div class="stamp" aria-hidden="true">
-      <span>Private</span>
-      <strong>copy</strong>
+      <span>Your</span>
+      <strong>resume</strong>
     </div>
     <div class="intro">
-      <p class="eyebrow">Sale notice</p>
-      <h1>The same letter, a separate email for each person.</h1>
-      <p class="lede">Write the sale once, attach the file once, and add people one at a time. Every message lists only that person’s own address.</p>
+      <p class="eyebrow">Job application</p>
+      <h1>The same resume, a separate email for each company.</h1>
+      <p class="lede">Write the application once, attach your resume once, and add each company on its own. Every message lists only that company’s address.</p>
       <p class="status" id="status">Loading the desk…</p>
     </div>
   </header>
@@ -23,31 +23,31 @@
   <main>
     <section class="card" aria-labelledby="people-title">
       <div class="card-head">
-        <h2 id="people-title">People</h2>
-        <p id="people-count">No one yet</p>
+        <h2 id="people-title">Companies</h2>
+        <p id="people-count">No companies yet</p>
       </div>
       <form id="add-form" class="add-form">
         <label>
-          Name <span class="optional">optional</span>
-          <input id="person-name" name="name" type="text" maxlength="100" autocomplete="name" placeholder="Ada Lovelace">
+          Company <span class="optional">optional</span>
+          <input id="person-name" name="name" type="text" maxlength="100" autocomplete="organization" placeholder="Northwind">
         </label>
         <label>
           Email
-          <input id="person-email" name="email" type="email" required maxlength="254" autocomplete="off" placeholder="ada@example.com" spellcheck="false">
+          <input id="person-email" name="email" type="email" required maxlength="254" autocomplete="off" placeholder="careers@northwind.example" spellcheck="false">
         </label>
-        <button class="primary" type="submit">Add person</button>
+        <button class="primary" type="submit">Add company</button>
       </form>
 
       <details class="fold">
         <summary>Add several at once</summary>
-        <p class="hint">One person per line. Each line still becomes their own private recipient.</p>
-        <textarea id="bulk" rows="5" placeholder="Ada Lovelace, ada@example.com&#10;ben@example.com" spellcheck="false"></textarea>
+        <p class="hint">One company per line. Each line still gets its own email, and the companies do not see each other.</p>
+        <textarea id="bulk" rows="5" placeholder="Northwind, careers@northwind.example&#10;jobs@acme.example" spellcheck="false"></textarea>
         <button class="ghost" id="bulk-add" type="button">Add each line</button>
       </details>
 
       <label class="filter-label">
         Find
-        <input id="filter" type="search" placeholder="Name or email">
+        <input id="filter" type="search" placeholder="Company or email">
       </label>
       <p class="hint" id="filter-note" hidden></p>
       <ul class="people" id="people"></ul>
@@ -63,24 +63,24 @@
 
     <section class="card letter" aria-labelledby="letter-title">
       <div class="card-head">
-        <h2 id="letter-title">Notice</h2>
+        <h2 id="letter-title">Application</h2>
         <button class="textish" id="sample" type="button">Use sample wording</button>
       </div>
       <label>
         Subject
-        <input id="subject" type="text" maxlength="200" placeholder="The sale is on">
+        <input id="subject" type="text" maxlength="200" placeholder="Resume for {{company}}">
       </label>
       <label>
         Message
-        <textarea id="body" rows="11" maxlength="100000" placeholder="Hello {{name}},&#10;&#10;The sale is now open. I attached the notice for you."></textarea>
+        <textarea id="body" rows="11" maxlength="100000" placeholder="Hello,&#10;&#10;I am applying to {{company}}. My resume is attached."></textarea>
       </label>
-      <p class="hint">Write <code>{{name}}</code> or <code>{{email}}</code> where that person’s own details should appear. The list itself is never inserted.</p>
+      <p class="hint">Write <code>{{company}}</code> where that company’s name should appear. <code>{{email}}</code> is that company’s address. The list itself is never inserted.</p>
 
       <div class="filebox" id="filebox">
-        <input id="file" type="file">
+        <input id="file" type="file" accept=".pdf,.doc,.docx,.rtf,.txt,application/pdf">
         <div>
-          <strong id="file-label">Attach the sale file</strong>
-          <p id="file-meta">PDF, sheet, or image. Up to 10 MB. The same file goes on every private copy.</p>
+          <strong id="file-label">Attach your resume</strong>
+          <p id="file-meta">PDF or Word. Up to 10 MB. The same resume goes to every company.</p>
         </div>
         <button class="textish" id="file-remove" type="button" hidden>Remove file</button>
       </div>
@@ -115,11 +115,11 @@
           </label>
           <label>
             From name
-            <input id="smtp-from-name" type="text" maxlength="100" placeholder="Northwind Sales">
+            <input id="smtp-from-name" type="text" maxlength="100" placeholder="Your name">
           </label>
           <label class="span-2">
             From email
-            <input id="smtp-from" type="email" maxlength="254" placeholder="sales@yourshop.com" spellcheck="false">
+            <input id="smtp-from" type="email" maxlength="254" placeholder="you@example.com" spellcheck="false">
           </label>
         </div>
         <div class="actions">
@@ -149,7 +149,7 @@
       <div class="check" id="send-check" hidden>
         <p id="send-copy"></p>
         <div class="actions">
-          <button class="primary" id="send-go" type="button">Send private copies</button>
+          <button class="primary" id="send-go" type="button">Send resumes</button>
           <button class="ghost" id="send-cancel" type="button">Back</button>
         </div>
       </div>
@@ -165,9 +165,9 @@
           <select id="preview-as"></select>
         </label>
         <button class="ghost" id="preview-open" type="button">Preview one copy</button>
-        <button class="primary" id="send-open" type="button">Send private copies</button>
+        <button class="primary" id="send-open" type="button">Send resumes</button>
       </div>
-      <p class="promise">Each person is the only address in To. Cc and Bcc stay empty, so the recipients do not see each other.</p>
+      <p class="promise">Each company is the only address in To. Cc and Bcc stay empty, so the companies do not see each other.</p>
     </section>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>

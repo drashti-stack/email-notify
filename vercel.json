@@ -1,0 +1,8 @@
+{
+  "framework": "vite",
+  "functions": {
+    "api/send.js": {
+      "maxDuration": 60
+    }
+  }
+}
