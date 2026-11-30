@@ -1,49 +1,54 @@
-# Sale Notify
+# Resume Send
 
-Send one sale notice to many people so each person only sees their own address.
+A React and Node.js desk that sends one resume to many companies. Each company gets its own email, with only that company’s address in To. Cc and Bcc stay empty.
 
-Write the subject, the message, and one attachment. Add each email yourself. Sale Notify then sends a **separate email per person**:
+`{{company}}` and `{{email}}` are filled in on the server for that company only. The company list stays in the browser. The resume file stays in the tab until you refresh it.
 
-- To contains only that person
-- Cc and Bcc are left empty
-- the same words and the same file go on every copy
-- `{{name}}` and `{{email}}` are filled in for that person only
+## Technology
 
-The recipient list, the attachment, and the mailbox password stay in the `data/` folder on this computer. That folder is not part of the git history.
+- React and Vite for the interface
+- Node.js serverless functions in `api/` for sending
+- Nodemailer for the mailbox connection
+- Vercel hosts both the page and the functions
 
-## Run
-
-```bash
-python3 app.py
-```
-
-Open http://127.0.0.1:8787
-
-The page only listens on this computer.
-
-## Try it without emailing anyone
-
-In a second terminal:
+## Run locally
 
 ```bash
-python3 practice_inbox.py
+npm install
+npm run dev
 ```
 
-On the page, open **Outgoing mailbox** and choose **Use practice inbox**, then send. The terminal prints each private copy, and the files are saved in `data/practice-inbox/`.
+Open http://127.0.0.1:5180
 
-## Use a real mailbox
+To send from this computer, copy `.env.example` to `.env` and fill in the mailbox. Restart `npm run dev` after changing `.env`. You can also type the mailbox into the page for that visit. The password is not stored in the browser.
 
-Save the outgoing mailbox first. Common settings:
+Gmail: `smtp.gmail.com`, port `587`, STARTTLS, and an app password when the account asks for one.
 
-- Gmail: server `smtp.gmail.com`, port `587`, STARTTLS. Use an app password when the account asks for one.
-- Outlook / Microsoft 365: server `smtp.office365.com`, port `587`, STARTTLS.
+## Deploy on Vercel
 
-Providers limit how many messages one account can send. A notice to the people who should receive it is the intended use.
+1. Push this project to Git, or run `npx vercel` in this folder.
+2. In the Vercel project settings, add:
 
-Copy `.env.example` to `.env` if you would rather keep the password out of the page. Values in the environment override the mailbox saved in the app.
+| Name | Purpose |
+| --- | --- |
+| `SMTP_HOST` | `smtp.gmail.com` or `smtp.office365.com` |
+| `SMTP_PORT` | `587` |
+| `SMTP_SECURITY` | `starttls` |
+| `SMTP_USER` | Mailbox username |
+| `SMTP_PASSWORD` | Mailbox or app password |
+| `SMTP_FROM` | Address companies should see |
+| `SMTP_FROM_NAME` | Your name |
+| `ACCESS_CODE` | A private code you type in the page before sending |
+
+`ACCESS_CODE` is required on Vercel. Without it, the site refuses to send, so a stranger who opens the URL cannot use your mailbox.
+
+3. Deploy. Vercel builds the React app with `npm run build` and serves `api/send.js` and `api/status.js` as Node functions.
+
+The resume file must be 3 MB or smaller because Vercel limits the size of a function request. The page sends companies in small batches so a single function call stays short.
 
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests
+npm test
 ```
+# email-notify
