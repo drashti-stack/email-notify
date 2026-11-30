@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sale Notify</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="stamp" aria-hidden="true">
+      <span>Private</span>
+      <strong>copy</strong>
+    </div>
+    <div class="intro">
+      <p class="eyebrow">Sale notice</p>
+      <h1>The same letter, a separate email for each person.</h1>
+      <p class="lede">Write the sale once, attach the file once, and add people one at a time. Every message lists only that person’s own address.</p>
+      <p class="status" id="status">Loading the desk…</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="people-title">
+      <div class="card-head">
+        <h2 id="people-title">People</h2>
+        <p id="people-count">No one yet</p>
+      </div>
+      <form id="add-form" class="add-form">
+        <label>
+          Name <span class="optional">optional</span>
+          <input id="person-name" name="name" type="text" maxlength="100" autocomplete="name" placeholder="Ada Lovelace">
+        </label>
+        <label>
+          Email
+          <input id="person-email" name="email" type="email" required maxlength="254" autocomplete="off" placeholder="ada@example.com" spellcheck="false">
+        </label>
+        <button class="primary" type="submit">Add person</button>
+      </form>
+
+      <details class="fold">
+        <summary>Add several at once</summary>
+        <p class="hint">One person per line. Each line still becomes their own private recipient.</p>
+        <textarea id="bulk" rows="5" placeholder="Ada Lovelace, ada@example.com&#10;ben@example.com" spellcheck="false"></textarea>
+        <button class="ghost" id="bulk-add" type="button">Add each line</button>
+      </details>
+
+      <label class="filter-label">
+        Find
+        <input id="filter" type="search" placeholder="Name or email">
+      </label>
+      <p class="hint" id="filter-note" hidden></p>
+      <ul class="people" id="people"></ul>
+      <div class="check" id="clear-check" hidden>
+        <p id="clear-copy"></p>
+        <div class="actions">
+          <button class="danger" id="clear-go" type="button">Remove everyone</button>
+          <button class="ghost" id="clear-cancel" type="button">Keep the list</button>
+        </div>
+      </div>
+      <button class="textish" id="clear-list" type="button" hidden>Remove everyone</button>
+    </section>
+
+    <section class="card letter" aria-labelledby="letter-title">
+      <div class="card-head">
+        <h2 id="letter-title">Notice</h2>
+        <button class="textish" id="sample" type="button">Use sample wording</button>
+      </div>
+      <label>
+        Subject
+        <input id="subject" type="text" maxlength="200" placeholder="The sale is on">
+      </label>
+      <label>
+        Message
+        <textarea id="body" rows="11" maxlength="100000" placeholder="Hello {{name}},&#10;&#10;The sale is now open. I attached the notice for you."></textarea>
+      </label>
+      <p class="hint">Write <code>{{name}}</code> or <code>{{email}}</code> where that person’s own details should appear. The list itself is never inserted.</p>
+
+      <div class="filebox" id="filebox">
+        <input id="file" type="file">
+        <div>
+          <strong id="file-label">Attach the sale file</strong>
+          <p id="file-meta">PDF, sheet, or image. Up to 10 MB. The same file goes on every private copy.</p>
+        </div>
+        <button class="textish" id="file-remove" type="button" hidden>Remove file</button>
+      </div>
+
+      <details class="fold" id="mailbox">
+        <summary>Outgoing mailbox</summary>
+        <p class="hint" id="env-note" hidden></p>
+        <div class="mail-grid">
+          <label>
+            Server
+            <input id="smtp-host" type="text" placeholder="smtp.gmail.com" autocomplete="off" spellcheck="false">
+          </label>
+          <label>
+            Port
+            <input id="smtp-port" type="number" min="1" max="65535" value="587">
+          </label>
+          <label>
+            Encryption
+            <select id="smtp-security">
+              <option value="starttls">STARTTLS (usually port 587)</option>
+              <option value="ssl">SSL (usually port 465)</option>
+              <option value="none">None — practice inbox only</option>
+            </select>
+          </label>
+          <label>
+            Username
+            <input id="smtp-user" type="text" autocomplete="off" spellcheck="false">
+          </label>
+          <label>
+            Password
+            <input id="smtp-password" type="password" autocomplete="new-password" placeholder="Mailbox password or app password">
+          </label>
+          <label>
+            From name
+            <input id="smtp-from-name" type="text" maxlength="100" placeholder="Northwind Sales">
+          </label>
+          <label class="span-2">
+            From email
+            <input id="smtp-from" type="email" maxlength="254" placeholder="sales@yourshop.com" spellcheck="false">
+          </label>
+        </div>
+        <div class="actions">
+          <button class="ghost" id="save-mail" type="button">Save mailbox</button>
+          <button class="ghost" id="test-mail" type="button">Test connection</button>
+          <button class="ghost" id="practice" type="button">Use practice inbox</button>
+        </div>
+        <p class="hint">Gmail and Outlook need their own app password when the account asks for one. Host <code>smtp.gmail.com</code> or <code>smtp.office365.com</code>, port 587, STARTTLS. To rehearse without emailing anyone, run <code>python3 practice_inbox.py</code> and use the practice inbox.</p>
+      </details>
+
+      <article class="preview" id="preview" hidden>
+        <div class="card-head">
+          <h3>One copy, as it will be sent</h3>
+          <button class="textish" id="preview-close" type="button">Close</button>
+        </div>
+        <dl>
+          <div><dt>From</dt><dd id="preview-from"></dd></div>
+          <div><dt>To</dt><dd id="preview-to"></dd></div>
+          <div><dt>Cc</dt><dd>None</dd></div>
+          <div><dt>Bcc</dt><dd>None</dd></div>
+          <div><dt>Subject</dt><dd id="preview-subject"></dd></div>
+          <div><dt>File</dt><dd id="preview-file"></dd></div>
+        </dl>
+        <pre id="preview-body"></pre>
+      </article>
+
+      <div class="check" id="send-check" hidden>
+        <p id="send-copy"></p>
+        <div class="actions">
+          <button class="primary" id="send-go" type="button">Send private copies</button>
+          <button class="ghost" id="send-cancel" type="button">Back</button>
+        </div>
+      </div>
+
+      <div id="progress-wrap" hidden>
+        <p id="progress-summary">Sending…</p>
+        <ol class="progress" id="progress"></ol>
+      </div>
+
+      <div class="sendbar">
+        <label class="preview-as">
+          Preview as
+          <select id="preview-as"></select>
+        </label>
+        <button class="ghost" id="preview-open" type="button">Preview one copy</button>
+        <button class="primary" id="send-open" type="button">Send private copies</button>
+      </div>
+      <p class="promise">Each person is the only address in To. Cc and Bcc stay empty, so the recipients do not see each other.</p>
+    </section>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
